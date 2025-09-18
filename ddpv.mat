@@ -1,0 +1,1299 @@
+Print["\n             Passarino-Veltman Integral Reduction"];
+Print["            ======================================\n"]
+Print["                         Jia Zhou(周佳)"]
+Print["                           10/07/2011"]
+Print["            Department of Physics, SUNY at Buffalo"]
+
+
+(*--------------------------C Functions------------------------------------*)
+timestart = TimeUsed[];
+
+
+f1[p1_, x_, y_] := -x^2 + y^2 - p1.p1;
+
+f2[p1_, p2_, x_, y_] := -x^2 + y^2 - 2 p1.p2 - p2.p2;
+
+f3[p1_, p2_, p3_, x_, y_] := -x^2 + y^2 - p3.p3 - 2 p1.p3 - 2 p2.p3;
+
+(*B1[p_, x_, y_] := 
+ 1/2 (A0[x] - A0[y] - (p.p + x^2 - y^2) B0[p, x, y])/p.p;*)
+
+B1[p_, x_, y_] := 1/2 (f1[p, x, y] B0[p, x, y] + A0[x] - A0[y])/p.p
+
+(*B22[p_, x_, y_] := 
+ 1/6 A[y] + 1/3 x^2 B0[p, x, y] + 1/6 (x^2 + y^2 - 1/3 p.p) - 
+  1/6 (y^2 - x^2 - p.p) B1[p, x, y];*)
+
+B22[p_, x_, y_] := 
+ 1/2/(d - 1) (2 x^2 B0[p, x, y] + A0[y] - f1[p, x, y] B1[p, x, y])
+
+(*B21[p_, x_, y_] := 
+ 1/2 (A[y] + (y^2 - x^2 - p.p) B1[p, x, y])/p.p - B22[p, x, y]/p.p;*)
+
+B21[p_, x_, y_] := 
+ 1/2 (f1[p, x, y] B1[p, x, y] + A0[y] - 2 B22[p, x, y])/p.p
+
+
+s1[p1_, p2_] := List[(p1 + p2).(p1 + p2) -> p1.p1 + 2 p1.p2 + p2.p2];
+
+
+R1[p1_, p2_, x_, y_, z_] := 
+ 1/2 (f1[p1, x, y] C0[p1, p2, x, y, z] + B0[p1 + p2, x, z] - 
+    B0[p2, y, z]);
+
+R2[p1_, p2_, x_, y_, z_] := 
+ 1/2 (f2[p1, p2, y, z] C0[p1, p2, x, y, z] + B0[p1, x, y] - 
+    B0[p1 + p2, x, z]);
+
+X[p1_, p2_] := {{p1.p1, p1.p2}, {p1.p2, p2.p2}};
+
+RR12[p1_, p2_, x_, y_, z_] := 
+ Inverse[X[p1, p2]].{R1[p1, p2, x, y, z], R2[p1, p2, x, y, z]};
+
+C11[p1_, p2_, x_, y_, z_] := RR12[p1, p2, x, y, z][[1]];
+
+C12[p1_, p2_, x_, y_, z_] := RR12[p1, p2, x, y, z][[2]];
+
+(*C24[p1_, p2_, x_, y_, z_] := 
+ 1/4 + 1/2 x^2 C0[p1, p2, x, y, z] + 
+  1/4 (B0[p2, y, z] - f1[p1, x, y] C11[p1, p2, x, y, z] - 
+     f2[p1, p2, y, z] C12[p1, p2, x, y, z]);*)
+
+C24[p1_, p2_, x_, y_, z_] := 
+ 1/2/(d - 2) (2 x^2 C0[p1, p2, x, y, z] - 
+    f1[p1, x, y] C11[p1, p2, x, y, z] - 
+    f2[p1, p2, y, z] C12[p1, p2, x, y, z] + B0[p2, y, z])
+
+R3[p1_, p2_, x_, y_, z_] := 
+ 1/2 (f1[p1, x, y] C11[p1, p2, x, y, z] + (B1[p1 + p2, x, z] /. 
+       s1[p1, p2]) + B0[p2, y, z]) - C24[p1, p2, x, y, z];
+
+R4[p1_, p2_, x_, y_, z_] := 
+ 1/2 (f1[p1, x, y] C12[p1, p2, x, y, z] + (B1[p1 + p2, x, z] /. 
+      s1[p1, p2]) - B1[p2, y, z]);
+
+R5[p1_, p2_, x_, y_, z_] := 
+ 1/2 (f2[p1, p2, y, z] C11[p1, p2, x, y, z] + 
+    B1[p1, x, y] - (B1[p1 + p2, x, z] /. s1[p1, p2]));
+
+R6[p1_, p2_, x_, y_, z_] := 
+ 1/2 (f2[p1, p2, y, z] C12[p1, p2, x, y, z] - (B1[p1 + p2, x, z] /. 
+       s1[p1, p2])) - C24[p1, p2, x, y, z];
+
+RR35[p1_, p2_, x_, y_, z_] := 
+ Inverse[X[p1, p2]].{R3[p1, p2, x, y, z], R5[p1, p2, x, y, z]};
+
+RR46[p1_, p2_, x_, y_, z_] := 
+ Inverse[X[p1, p2]].{R4[p1, p2, x, y, z], R6[p1, p2, x, y, z]};
+
+C21[p1_, p2_, x_, y_, z_] := RR35[p1, p2, x, y, z][[1]];
+
+C23[p1_, p2_, x_, y_, z_] := RR35[p1, p2, x, y, z][[2]];
+
+CC23[p1_, p2_, x_, y_, z_] := RR46[p1, p2, x, y, z][[1]];
+
+C22[p1_, p2_, x_, y_, z_] := RR46[p1, p2, x, y, z][[2]];
+
+R11[p1_, p2_, x_, y_, z_] := 
+ 1/2 (f1[p1, x, y] C24[p1, p2, x, y, z] + (B22[p1 + p2, x, z] /. 
+      s1[p1, p2]) - B22[p2, y, z]);
+
+R15[p1_, p2_, x_, y_, z_] := 
+ 1/2 (f2[p1, p2, y, z] C24[p1, p2, x, y, z] + 
+    B22[p1, x, y] - (B22[p1 + p2, x, z] /. s1[p1, p2]));
+
+RR1115[p1_, p2_, x_, y_, z_] := 
+ Inverse[X[p1, p2]].{R11[p1, p2, x, y, z], R15[p1, p2, x, y, z]};
+
+C35[p1_, p2_, x_, y_, z_] := RR1115[p1, p2, x, y, z][[1]];
+
+C36[p1_, p2_, x_, y_, z_] := RR1115[p1, p2, x, y, z][[2]];
+
+CC35[p1_, p2_, x_, y_, z_] := 
+ 1/2/(d - 1) (2 x^2 C11[p1, p2, x, y, z] - 
+    f1[p1, x, y] C21[p1, p2, x, y, z] - 
+    f2[p1, p2, y, z] C23[p1, p2, x, y, z] - 
+    B0[p2, y, z])
+
+
+CC36[p1_, p2_, x_, y_, z_] := 
+ 1/2/(d - 1) (2 x^2 C12[p1, p2, x, y, z] - 
+    f1[p1, x, y] C23[p1, p2, x, y, z] - 
+    f2[p1, p2, y, z] C22[p1, p2, x, y, z] + B1[p2, y, z])
+
+
+R8[p1_, p2_, x_, y_, z_] := 
+ 1/2 (f1[p1, x, y] C21[p1, p2, x, y, z] + (B21[p1 + p2, x, z] /. 
+       s1[p1, p2]) - B0[p2, y, z]) - 2 C35[p1, p2, x, y, z];
+
+R9[p1_, p2_, x_, y_, z_] := 
+ 1/2 (f1[p1, x, y] C22[p1, p2, x, y, z] + (B21[p1 + p2, x, z] /. 
+      s1[p1, p2]) - B21[p2, y, z]);
+
+R10[p1_, p2_, x_, y_, z_] := 
+ 1/2 (f1[p1, x, y] C23[p1, p2, x, y, z] + (B21[p1 + p2, x, z] /. 
+       s1[p1, p2]) + B1[p2, y, z]) - C36[p1, p2, x, y, z];
+
+R12[p1_, p2_, x_, y_, z_] := 
+ 1/2 (f2[p1, p2, y, z] C21[p1, p2, x, y, z] + 
+    B21[p1, x, y] - (B21[p1 + p2, x, z] /. s1[p1, p2]));
+
+R13[p1_, p2_, x_, y_, z_] := 
+ 1/2 (f2[p1, p2, y, z] C22[p1, p2, x, y, z] - (B21[p1 + p2, x, z] /. 
+       s1[p1, p2])) - 2 C36[p1, p2, x, y, z];
+
+R14[p1_, p2_, x_, y_, z_] := 
+ 1/2 (f2[p1, p2, y, z] C23[p1, p2, x, y, z] - (B21[p1 + p2, x, z] /. 
+       s1[p1, p2])) - C35[p1, p2, x, y, z];
+
+RR1014[p1_, p2_, x_, y_, z_] := 
+ Inverse[X[p1, p2]].{R10[p1, p2, x, y, z], R14[p1, p2, x, y, z]};
+
+C33[p1_, p2_, x_, y_, z_] := RR1014[p1, p2, x, y, z][[1]];
+
+C34[p1_, p2_, x_, y_, z_] := RR1014[p1, p2, x, y, z][[2]];
+
+RR812[p1_, p2_, x_, y_, z_] := 
+ Inverse[X[p1, p2]].{R8[p1, p2, x, y, z], R12[p1, p2, x, y, z]};
+
+C31[p1_, p2_, x_, y_, z_] := RR812[p1, p2, x, y, z][[1]];
+
+CC33[p1_, p2_, x_, y_, z_] := RR812[p1, p2, x, y, z][[2]];
+
+RR913[p1_, p2_, x_, y_, z_] := 
+ Inverse[X[p1, p2]].{R9[p1, p2, x, y, z], R13[p1, p2, x, y, z]};
+
+CC34[p1_, p2_, x_, y_, z_] := RR913[p1, p2, x, y, z][[1]];
+
+C32[p1_, p2_, x_, y_, z_] := RR913[p1, p2, x, y, z][[2]];
+
+
+(*-------------------------D Function-------------------------------*)
+
+XX[p1_, p2_, 
+  p3_] := {{p1.p1, p1.p2, p1.p3}, {p1.p2, p2.p2, p2.p3}, {p1.p3, 
+   p2.p3, p3.p3}};
+
+
+s2[p1_, p2_, p3_] := 
+ List[(p1 + p2 + p3).(p1 + p2 + p3) -> 
+   p1.p1 + p2.p2 + p3.p3 + 2 p1.p2 + 2 p1.p3 + 
+    2 p2.p3, (p1 + p2).(p1 + p2) -> 
+   p1.p1 + 2 p1.p2 + p2.p2, (p2 + p3).(p2 + p3) -> 
+   p2.p2 + 2 p2.p3 + p3.p3, 
+  p1.(p2 + p3) -> p1.p2 + p1.p3, (p1 + p2).p3 -> p1.p3 + p2.p3];
+
+R20[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f1[p1, x, y] D0[p1, p2, p3, x, y, z, t] + 
+    C0[p1 + p2, p3, x, z, t] - C0[p2, p3, y, z, t]);
+
+R21[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f2[p1, p2, y, z] D0[p1, p2, p3, x, y, z, t] + 
+    C0[p1, p2 + p3, x, y, t] - C0[p1 + p2, p3, x, z, t]);
+
+R22[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f3[p1, p2, p3, z, t] D0[p1, p2, p3, x, y, z, t] + 
+    C0[p1, p2, x, y, z] - C0[p1, p2 + p3, x, y, t]);
+
+R20R21R22[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ Inverse[XX[p1, p2, p3]].{R20[p1, p2, p3, x, y, z, t], 
+   R21[p1, p2, p3, x, y, z, t], R22[p1, p2, p3, x, y, z, t]};
+
+D11[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R20R21R22[p1, p2, p3, x, y, z, t][[1]];
+
+D12[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R20R21R22[p1, p2, p3, x, y, z, t][[2]];
+
+D13[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R20R21R22[p1, p2, p3, x, y, z, t][[3]];
+
+(*D27[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ x^2 D0[p1, p2, p3, x, y, z, t] - 
+  1/2 (f1[p1, x, y] D11[p1, p2, p3, x, y, z, t] + 
+     f2[p1, p2, y, z] D12[p1, p2, p3, x, y, z, t] + 
+     f3[p1, p2, p3, z, t] D13[p1, p2, p3, x, y, z, t] - 
+     C0[p2, p3, y, z, t]);*)
+
+
+D27[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2/(d - 3) (2 x^2 D0[p1, p2, p3, x, y, z, t] + C0[p2, p3, y, z, t] -
+     f1[p1, x, y] D11[p1, p2, p3, x, y, z, t] - 
+    f2[p1, p2, y, z] D12[p1, p2, p3, x, y, z, t] - 
+    f3[p1, p2, p3, z, t] D13[p1, p2, p3, x, y, z, t])
+
+
+R30[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f1[p1, x, y] D11[p1, p2, p3, x, y, z, 
+       t] + (C11[p1 + p2, p3, x, z, t] /. s2[p1, p2, p3]) + 
+     C0[p2, p3, y, z, t]) - D27[p1, p2, p3, x, y, z, t];
+
+R33[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f1[p1, x, y] D12[p1, p2, p3, x, y, z, 
+      t] + (C11[p1 + p2, p3, x, z, t] /. s2[p1, p2, p3]) - 
+    C11[p2, p3, y, z, t]);
+
+R36[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f1[p1, x, y] D13[p1, p2, p3, x, y, z, 
+      t] + (C12[p1 + p2, p3, x, z, t] /. s2[p1, p2, p3]) - 
+    C12[p2, p3, y, z, t]);
+
+R31[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f2[p1, p2, y, z] D11[p1, p2, p3, x, y, z, 
+      t] + (C11[p1, p2 + p3, x, y, t] /. 
+      s2[p1, p2, p3]) - (C11[p1 + p2, p3, x, z, t] /. s2[p1, p2, p3]));
+
+R34[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f2[p1, p2, y, z] D12[p1, p2, p3, x, y, z, 
+       t] + (C12[p1, p2 + p3, x, y, t] /. 
+       s2[p1, p2, p3]) - (C11[p1 + p2, p3, x, z, t] /. 
+       s2[p1, p2, p3])) - D27[p1, p2, p3, x, y, z, t];
+
+R37[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f2[p1, p2, y, z] D13[p1, p2, p3, x, y, z, 
+      t] + (C12[p1, p2 + p3, x, y, t] /. 
+      s2[p1, p2, p3]) - (C12[p1 + p2, p3, x, z, t] /. s2[p1, p2, p3]));
+
+R32[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f3[p1, p2, p3, z, t] D11[p1, p2, p3, x, y, z, t] + 
+    C11[p1, p2, x, y, 
+     z] - (C11[p1, p2 + p3, x, y, t] /. s2[p1, p2, p3]));
+
+R35[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f3[p1, p2, p3, z, t] D12[p1, p2, p3, x, y, z, t] + 
+    C12[p1, p2, x, y, 
+     z] - (C12[p1, p2 + p3, x, y, t] /. s2[p1, p2, p3]));
+
+R38[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f3[p1, p2, p3, z, t] D13[p1, p2, p3, x, y, z, 
+       t] - (C12[p1, p2 + p3, x, y, t] /. s2[p1, p2, p3])) - 
+  D27[p1, p2, p3, x, y, z, t];
+
+R39[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ x^2 D0[p1, p2, p3, x, y, z, t] + C0[p2, p3, y, z, t];
+
+R30R31R32[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ Inverse[XX[p1, p2, p3]].{R30[p1, p2, p3, x, y, z, t], 
+   R31[p1, p2, p3, x, y, z, t], R32[p1, p2, p3, x, y, z, t]};
+
+D21[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R30R31R32[p1, p2, p3, x, y, z, t][[1]];
+
+D24[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R30R31R32[p1, p2, p3, x, y, z, t][[2]];
+
+D25[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R30R31R32[p1, p2, p3, x, y, z, t][[3]];
+
+R33R34R35[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ Inverse[XX[p1, p2, p3]].{R33[p1, p2, p3, x, y, z, t], 
+   R34[p1, p2, p3, x, y, z, t], R35[p1, p2, p3, x, y, z, t]};
+
+DD24[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R33R34R35[p1, p2, p3, x, y, z, t][[1]];
+
+D22[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R33R34R35[p1, p2, p3, x, y, z, t][[2]];
+
+D26[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R33R34R35[p1, p2, p3, x, y, z, t][[3]];
+
+R36R37R38[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ Inverse[XX[p1, p2, p3]].{R36[p1, p2, p3, x, y, z, t], 
+   R37[p1, p2, p3, x, y, z, t], R38[p1, p2, p3, x, y, z, t]};
+
+DD25[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R36R37R38[p1, p2, p3, x, y, z, t][[1]];
+
+DD26[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R36R37R38[p1, p2, p3, x, y, z, t][[2]];
+
+D23[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R36R37R38[p1, p2, p3, x, y, z, t][[3]];
+
+(*D311[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 x^2 D11[p1, p2, p3, x, y, z, t] - 
+  1/4 (f1[p1, x, y] D21[p1, p2, p3, x, y, z, t] + 
+     f2[p1, p2, y, z] D24[p1, p2, p3, x, y, z, t] + 
+     f3[p1, p2, p3, z, t] D25[p1, p2, p3, x, y, z, t] + 
+     C0[p2, p3, y, z, t]);*)
+
+(*D312[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 x^2 D12[p1, p2, p3, x, y, z, t] - 
+  1/4 (f1[p1, x, y] D24[p1, p2, p3, x, y, z, t] + 
+     f2[p1, p2, y, z] D22[p1, p2, p3, x, y, z, t] + 
+     f3[p1, p2, p3, z, t] D26[p1, p2, p3, x, y, z, t] - 
+     C11[p2, p3, y, z, t]);*)
+
+(*D313[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 x^2 D13[p1, p2, p3, x, y, z, t] - 
+  1/4 (f1[p1, x, y] D25[p1, p2, p3, x, y, z, t] + 
+     f2[p1, p2, y, z] D26[p1, p2, p3, x, y, z, t] + 
+     f3[p1, p2, p3, z, t] D23[p1, p2, p3, x, y, z, t] - 
+     C12[p2, p3, y, z, t]);*)
+
+
+D311[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2/(d - 2) (2 x^2 D11[p1, p2, p3, x, y, z, t] - 
+    C0[p2, p3, y, z, t] - f1[p1, x, y] D21[p1, p2, p3, x, y, z, t] - 
+    f2[p1, p2, y, z] D24[p1, p2, p3, x, y, z, t] - 
+    f3[p1, p2, p3, z, t] D25[p1, p2, p3, x, y, z, t])
+
+D312[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2/(d - 2) (2 x^2 D12[p1, p2, p3, x, y, z, t] + 
+    C11[p2, p3, y, z, t] - f1[p1, x, y] D24[p1, p2, p3, x, y, z, t] - 
+    f2[p1, p2, y, z] D22[p1, p2, p3, x, y, z, t] - 
+    f3[p1, p2, p3, z, t] D26[p1, p2, p3, x, y, z, t])
+
+
+D313[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2/(d - 2) (2 x^2 D13[p1, p2, p3, x, y, z, t] + 
+    C12[p2, p3, y, z, t] - f1[p1, x, y] D25[p1, p2, p3, x, y, z, t] - 
+    f2[p1, p2, y, z] D26[p1, p2, p3, x, y, z, t] - 
+    f3[p1, p2, p3, z, t] D23[p1, p2, p3, x, y, z, t])
+
+
+R41[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f1[p1, x, y] D21[p1, p2, p3, x, y, z, t] - 
+     C0[p2, p3, y, z, 
+      t] + (C21[p1 + p2, p3, x, z, t] /. s2[p1, p2, p3])) - 
+  2 D311[p1, p2, p3, x, y, z, t];
+
+R42[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f2[p1, p2, y, z] D21[p1, p2, p3, x, y, z, 
+      t] - (C21[p1 + p2, p3, x, z, t] /. 
+      s2[p1, p2, p3]) + (C21[p1, p2 + p3, x, y, t] /. s2[p1, p2, p3]));
+
+R43[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f3[p1, p2, p3, z, t] D21[p1, p2, p3, x, y, z, 
+      t] - (C21[p1, p2 + p3, x, y, t] /. s2[p1, p2, p3]) + 
+    C21[p1, p2, x, y, z]);
+
+R44[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f1[p1, x, y] D24[p1, p2, p3, x, y, z, 
+       t] + (C21[p1 + p2, p3, x, z, t] /. s2[p1, p2, p3]) + 
+     C11[p2, p3, y, z, t]) - D312[p1, p2, p3, x, y, z, t];
+
+R50[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f1[p1, x, y] D22[p1, p2, p3, x, y, z, t] - 
+    C21[p2, p3, y, z, 
+     t] + (C21[p1 + p2, p3, x, z, t] /. s2[p1, p2, p3]));
+
+R56[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f1[p1, x, y] D23[p1, p2, p3, x, y, z, t] - 
+    C22[p2, p3, y, z, 
+     t] + (C22[p1 + p2, p3, x, z, t] /. s2[p1, p2, p3]));
+
+R45[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2  (f2[p1, p2, y, z] D24[p1, p2, p3, x, y, z, 
+       t] - (C21[p1 + p2, p3, x, z, t] /. 
+       s2[p1, p2, p3]) + (C23[p1, p2 + p3, x, y, t] /. 
+       s2[p1, p2, p3])) - D311[p1, p2, p3, x, y, z, t];
+
+R51[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f2[p1, p2, y, z] D22[p1, p2, p3, x, y, z, 
+       t] - (C21[p1 + p2, p3, x, z, t] /. 
+       s2[p1, p2, p3]) + (C22[p1, p2 + p3, x, y, t] /. 
+       s2[p1, p2, p3])) - 2 D312[p1, p2, p3, x, y, z, t];
+
+R57[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f2[p1, p2, y, z] D23[p1, p2, p3, x, y, z, 
+      t] - (C22[p1 + p2, p3, x, z, t] /. 
+      s2[p1, p2, p3]) + (C22[p1, p2 + p3, x, y, t] /. s2[p1, p2, p3]));
+
+R46[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f3[p1, p2, p3, z, t] D24[p1, p2, p3, x, y, z, 
+      t] - (C23[p1, p2 + p3, x, y, t] /. s2[p1, p2, p3]) + 
+    C23[p1, p2, x, y, z]);
+
+R52[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f3[p1, p2, p3, z, t] D22[p1, p2, p3, x, y, z, 
+      t] - (C22[p1, p2 + p3, x, y, t] /. s2[p1, p2, p3]) + 
+    C22[p1, p2, x, y, z]);
+
+R58[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f3[p1, p2, p3, z, t] D23[p1, p2, p3, x, y, z, 
+       t] - (C22[p1, p2 + p3, x, y, t] /. s2[p1, p2, p3])) - 
+  2 D313[p1, p2, p3, x, y, z, t];
+
+R41R42R43[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ Inverse[XX[p1, p2, p3]].{R41[p1, p2, p3, x, y, z, t], 
+   R42[p1, p2, p3, x, y, z, t], R43[p1, p2, p3, x, y, z, t]}
+
+D31[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R41R42R43[p1, p2, p3, x, y, z, t][[1]];
+
+D34[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R41R42R43[p1, p2, p3, x, y, z, t][[2]];
+
+D35[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R41R42R43[p1, p2, p3, x, y, z, t][[3]];
+
+R50R51R52[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ Inverse[XX[p1, p2, p3]].{R50[p1, p2, p3, x, y, z, t], 
+   R51[p1, p2, p3, x, y, z, t], R52[p1, p2, p3, x, y, z, t]};
+
+D36[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R50R51R52[p1, p2, p3, x, y, z, t][[1]];
+
+D32[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R50R51R52[p1, p2, p3, x, y, z, t][[2]];
+
+D38[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R50R51R52[p1, p2, p3, x, y, z, t][[3]];
+
+R56R57R58[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ Inverse[XX[p1, p2, p3]].{R56[p1, p2, p3, x, y, z, t], 
+   R57[p1, p2, p3, x, y, z, t], R58[p1, p2, p3, x, y, z, t]};
+
+D37[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R56R57R58[p1, p2, p3, x, y, z, t][[1]];
+
+D39[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R56R57R58[p1, p2, p3, x, y, z, t][[2]];
+
+D33[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R56R57R58[p1, p2, p3, x, y, z, t][[3]];
+
+R44R45R46[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ Inverse[XX[p1, p2, p3]].{R44[p1, p2, p3, x, y, z, t], 
+   R45[p1, p2, p3, x, y, z, t], R46[p1, p2, p3, x, y, z, t]};
+
+DD34[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R44R45R46[p1, p2, p3, x, y, z, t][[1]];
+
+DD36[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R44R45R46[p1, p2, p3, x, y, z, t][[2]];
+
+D310[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R44R45R46[p1, p2, p3, x, y, z, t][[3]];
+
+
+R1d13[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f1[p1, x, y] D25[p1, p2, p3, x, y, z, t] + 
+     C12[p2, p3, y, z, 
+      t] + (C23[p1 + p2, p3, x, z, t] /. s2[p1, p2, p3])) - 
+  D313[p1, p2, p3, x, y, z, t]
+
+R2d13[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f2[p1, p2, y, z] D25[p1, p2, p3, x, y, z, 
+      t] - (C23[p1 + p2, p3, x, z, t] /. 
+      s2[p1, p2, p3]) + (C23[p1, p2 + p3, x, y, t] /. s2[p1, p2, p3]))
+
+R3d13[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f3[p1, p2, p3, z, t] D25[p1, p2, p3, x, y, z, 
+       t] - (C23[p1, p2 + p3, x, y, t] /. s2[p1, p2, p3])) - 
+  D311[p1, p2, p3, x, y, z, t]
+
+RRRd13[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ Inverse[XX[p1, p2, p3]].{R1d13[p1, p2, p3, x, y, z, t], 
+   R2d13[p1, p2, p3, x, y, z, t], R3d13[p1, p2, p3, x, y, z, t]}
+
+DD35[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ RRRd13[p1, p2, p3, x, y, z, t][[1]]
+
+DD310[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ RRRd13[p1, p2, p3, x, y, z, t][[2]]
+
+DD37[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ RRRd13[p1, p2, p3, x, y, z, t][[3]]
+
+R1d23[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f1[p1, x, y] D26[p1, p2, p3, x, y, z, t] - 
+    C23[p2, p3, y, z, 
+     t] + (C23[p1 + p2, p3, x, z, t] /. s2[p1, p2, p3]))
+
+R2d23[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f2[p1, p2, y, z] D26[p1, p2, p3, x, y, z, 
+       t] + (C22[p1, p2 + p3, x, y, t] /. 
+       s2[p1, p2, p3]) - (C23[p1 + p2, p3, x, z, t] /. 
+       s2[p1, p2, p3])) - D313[p1, p2, p3, x, y, z, t]
+
+R3d23[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f3[p1, p2, p3, z, t] D26[p1, p2, p3, x, y, z, 
+       t] - (C22[p1, p2 + p3, x, y, t] /. s2[p1, p2, p3])) - 
+  D312[p1, p2, p3, x, y, z, t]
+
+RRRd23[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ Inverse[XX[p1, p2, p3]].{R1d23[p1, p2, p3, x, y, z, t], 
+   R2d23[p1, p2, p3, x, y, z, t], R3d23[p1, p2, p3, x, y, z, t]}
+
+DDD310[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ RRRd23[p1, p2, p3, x, y, z, t][[1]]
+
+DD38[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ RRRd23[p1, p2, p3, x, y, z, t][[2]]
+
+DD39[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ RRRd23[p1, p2, p3, x, y, z, t][[3]]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(*D416[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/3 (x^2 D21[p1, p2, p3, x, y, z, t] + 
+    1/2 (C0[p2, p3, y, z, t] - 
+       f1[p1, x, y] D31[p1, p2, p3, x, y, z, t] - 
+       f2[p1, p2, y, z] D34[p1, p2, p3, x, y, z, t] - 
+       f3[p1, p2, p3, z, t] D35[p1, p2, p3, x, y, z, t]));*)
+
+
+D416[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2/(d - 1) (2 x^2 D21[p1, p2, p3, x, y, z, t] + 
+    C0[p2, p3, y, z, t] - f1[p1, x, y] D31[p1, p2, p3, x, y, z, t] - 
+    f2[p1, p2, y, z] D34[p1, p2, p3, x, y, z, t] - 
+    f3[p1, p2, p3, z, t] D35[p1, p2, p3, x, y, z, t])
+
+
+(*D417[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/3 (x^2 D22[p1, p2, p3, x, y, z, t] + 
+    1/2 (C21[p2, p3, y, z, t] - 
+       f1[p1, x, y] D36[p1, p2, p3, x, y, z, t] - 
+       f2[p1, p2, y, z] D32[p1, p2, p3, x, y, z, t] - 
+       f3[p1, p2, p3, z, t] D38[p1, p2, p3, x, y, z, t]));*)
+
+
+D417[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2/(d - 1) (2 x^2 D22[p1, p2, p3, x, y, z, t] + 
+    C21[p2, p3, y, z, t] - f1[p1, x, y] D36[p1, p2, p3, x, y, z, t] - 
+    f2[p1, p2, y, z] D32[p1, p2, p3, x, y, z, t] - 
+    f3[p1, p2, p3, z, t] D38[p1, p2, p3, x, y, z, t])
+
+
+(*D418[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/3 (x^2 D23[p1, p2, p3, x, y, z, t] + 
+    1/2 (C22[p2, p3, y, z, t] - 
+       f1[p1, x, y] D37[p1, p2, p3, x, y, z, t] - 
+       f2[p1, p2, y, z] D39[p1, p2, p3, x, y, z, t] - 
+       f3[p1, p2, p3, z, t] D33[p1, p2, p3, x, y, z, t]));*)
+
+
+D418[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2/(d - 1) (2 x^2 D23[p1, p2, p3, x, y, z, t] + 
+    C22[p2, p3, y, z, t] - f1[p1, x, y] D37[p1, p2, p3, x, y, z, t] - 
+    f2[p1, p2, y, z] D39[p1, p2, p3, x, y, z, t] - 
+    f3[p1, p2, p3, z, t] D33[p1, p2, p3, x, y, z, t])
+
+
+(*D419[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/3 (x^2 D24[p1, p2, p3, x, y, z, t] - 
+    1/2 (C11[p2, p3, y, z, t] + 
+       f1[p1, x, y] D34[p1, p2, p3, x, y, z, t] + 
+       f2[p1, p2, y, z] D36[p1, p2, p3, x, y, z, t] + 
+       f3[p1, p2, p3, z, t] D310[p1, p2, p3, x, y, z, t]));*)
+
+
+D419[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2/(d - 1) (2 x^2 D24[p1, p2, p3, x, y, z, t] - 
+    C11[p2, p3, y, z, t] - f1[p1, x, y] D34[p1, p2, p3, x, y, z, t] - 
+    f2[p1, p2, y, z] D36[p1, p2, p3, x, y, z, t] - 
+    f3[p1, p2, p3, z, t] D310[p1, p2, p3, x, y, z, t])
+
+
+(*D420[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/3 (x^2 D25[p1, p2, p3, x, y, z, t] - 
+    1/2 (C12[p2, p3, y, z, t] + 
+       f1[p1, x, y] D35[p1, p2, p3, x, y, z, t] + 
+       f2[p1, p2, y, z] D310[p1, p2, p3, x, y, z, t] + 
+       f3[p1, p2, p3, z, t] D37[p1, p2, p3, x, y, z, t]));*)
+
+D420[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2/(d - 1) (2 x^2 D25[p1, p2, p3, x, y, z, t] - 
+    C12[p2, p3, y, z, t] - f1[p1, x, y] D35[p1, p2, p3, x, y, z, t] - 
+    f2[p1, p2, y, z] D310[p1, p2, p3, x, y, z, t] - 
+    f3[p1, p2, p3, z, t] D37[p1, p2, p3, x, y, z, t])
+
+
+(*D421[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/3 (x^2 D26[p1, p2, p3, x, y, z, t] + 
+    1/2 (C23[p2, p3, y, z, t] - 
+       f1[p1, x, y] D310[p1, p2, p3, x, y, z, t] - 
+       f2[p1, p2, y, z] D38[p1, p2, p3, x, y, z, t] - 
+       f3[p1, p2, p3, z, t] D39[p1, p2, p3, x, y, z, t]));*)
+
+
+D421[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2/(d - 1) (2 x^2 D26[p1, p2, p3, x, y, z, t] + 
+    C23[p2, p3, y, z, t] - f1[p1, x, y] D310[p1, p2, p3, x, y, z, t] -
+     f2[p1, p2, y, z] D38[p1, p2, p3, x, y, z, t] - 
+    f3[p1, p2, p3, z, t] D39[p1, p2, p3, x, y, z, t])
+
+
+(*D422[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/6 (x^2 D27[p1, p2, p3, x, y, z, t] + C24[p2, p3, y, z, t] + 1/12 - 
+    p1.p1 D416[p1, p2, p3, x, y, z, t] - 
+    p2.p2 D417[p1, p2, p3, x, y, z, t] - 
+    p3.p3 D418[p1, p2, p3, x, y, z, t] - 
+    2 p1.p2 D419[p1, p2, p3, x, y, z, t] - 
+    2 p1.p3 D420[p1, p2, p3, x, y, z, t] - 
+    2 p2.p3 D421[p1, p2, p3, x, y, z, t]);*)
+
+
+D421[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2/(d - 1) (2 x^2 D26[p1, p2, p3, x, y, z, t] + 
+    C23[p2, p3, y, z, t] - f1[p1, x, y] D310[p1, p2, p3, x, y, z, t] -
+     f2[p1, p2, y, z] D38[p1, p2, p3, x, y, z, t] - 
+    f3[p1, p2, p3, z, t] D39[p1, p2, p3, x, y, z, t])
+
+
+R60[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f1[p1, x, y] D32[p1, p2, p3, x, y, z, t] - 
+    C31[p2, p3, y, z, 
+     t] + (C31[p1 + p2, p3, x, z, t] /. s2[p1, p2, p3]));
+
+R61[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f2[p1, p2, y, z] D32[p1, p2, p3, x, y, z, 
+       t] - (C31[p1 + p2, p3, x, z, t] /. 
+       s2[p1, p2, p3]) + (C32[p1, p2 + p3, x, y, t] /. 
+       s2[p1, p2, p3])) - 3 D417[p1, p2, p3, x, y, z, t];
+
+R62[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f3[p1, p2, p3, z, t] D32[p1, p2, p3, x, y, z, 
+      t] - (C32[p1, p2 + p3, x, y, t] /. s2[p1, p2, p3]) + 
+    C32[p1, p2, x, y, z]);
+
+R63[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f1[p1, x, y] D31[p1, p2, p3, x, y, z, t] + 
+     C0[p2, p3, y, z, 
+      t] + (C31[p1 + p2, p3, x, z, t] /. s2[p1, p2, p3])) - 
+  3 D416[p1, p2, p3, x, y, z, t];
+
+R64[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f2[p1, p2, y, z] D31[p1, p2, p3, x, y, z, 
+      t] - (C31[p1 + p2, p3, x, z, t] /. 
+      s2[p1, p2, p3]) + (C31[p1, p2 + p3, x, y, t] /. s2[p1, p2, p3]));
+
+R65[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f3[p1, p2, p3, z, t] D31[p1, p2, p3, x, y, z, 
+      t] - (C31[p1, p2 + p3, x, y, t] /. s2[p1, p2, p3]) + 
+    C31[p1, p2, x, y, z]);
+
+R66[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f1[p1, x, y] D33[p1, p2, p3, x, y, z, t] - 
+    C32[p2, p3, y, z, 
+     t] + (C32[p1 + p2, p3, x, z, t] /. s2[p1, p2, p3]));
+
+R67[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f2[p1, p2, y, z] D33[p1, p2, p3, x, y, z, 
+      t] - (C32[p1 + p2, p3, x, z, t] /. 
+      s2[p1, p2, p3]) + (C32[p1, p2 + p3, x, y, t] /. s2[p1, p2, p3]));
+
+R68[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f3[p1, p2, p3, z, t] D33[p1, p2, p3, x, y, z, 
+       t] - (C32[p1, p2 + p3, x, y, t] /. s2[p1, p2, p3])) - 
+  3 D418[p1, p2, p3, x, y, z, t];
+
+R69[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f1[p1, x, y] D37[p1, p2, p3, x, y, z, t] + 
+     C22[p2, p3, y, z, 
+      t] + (C34[p1 + p2, p3, x, z, t] /. s2[p1, p2, p3])) - 
+  D418[p1, p2, p3, x, y, z, t];
+
+R70[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f2[p1, p2, y, z] D37[p1, p2, p3, x, y, z, 
+      t] - (C34[p1 + p2, p3, x, z, t] /. 
+      s2[p1, p2, p3]) + (C34[p1, p2 + p3, x, y, t] /. s2[p1, p2, p3]));
+
+R71[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f3[p1, p2, p3, z, t] D37[p1, p2, p3, x, y, z, 
+       t] - (C34[p1, p2 + p3, x, y, t] /. s2[p1, p2, p3])) - 
+  2 D420[p1, p2, p3, x, y, z, t];
+
+R72[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f1[p1, x, y] D34[p1, p2, p3, x, y, z, t] - 
+     C11[p2, p3, y, z, 
+      t] + (C31[p1 + p2, p3, x, z, t] /. s2[p1, p2, p3])) - 
+  2 D419[p1, p2, p3, x, y, z, t];
+
+R73[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f2[p1, p2, y, z] D34[p1, p2, p3, x, y, z, 
+       t] - (C31[p1 + p2, p3, x, z, t] /. 
+       s2[p1, p2, p3]) + (C33[p1, p2 + p3, x, y, t] /. 
+       s2[p1, p2, p3])) - D416[p1, p2, p3, x, y, z, t];
+
+R74[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f3[p1, p2, p3, z, t] D34[p1, p2, p3, x, y, z, 
+      t] - (C33[p1, p2 + p3, x, y, t] /. s2[p1, p2, p3]) + 
+    C33[p1, p2, x, y, z]);
+
+R75[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f1[p1, x, y] D38[p1, p2, p3, x, y, z, t] - 
+    C33[p2, p3, y, z, 
+     t] + (C33[p1 + p2, p3, x, z, t] /. s2[p1, p2, p3]));
+
+R76[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f2[p1, p2, y, z] D38[p1, p2, p3, x, y, z, 
+       t] - (C33[p1 + p2, p3, x, z, t] /. 
+       s2[p1, p2, p3]) + (C32[p1, p2 + p3, x, y, t] /. 
+       s2[p1, p2, p3])) - 2 D421[p1, p2, p3, x, y, z, t];
+
+R77[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ 1/2 (f3[p1, p2, p3, z, t] D38[p1, p2, p3, x, y, z, 
+       t] - (C32[p1, p2 + p3, x, y, t] /. s2[p1, p2, p3])) - 
+  D417[p1, p2, p3, x, y, z, t];
+
+R60R61R62[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ Inverse[XX[p1, p2, p3]].{R60[p1, p2, p3, x, y, z, t], 
+   R61[p1, p2, p3, x, y, z, t], R62[p1, p2, p3, x, y, z, t]};
+
+D46[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R60R61R62[p1, p2, p3, x, y, z, t][[1]];
+
+D42[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R60R61R62[p1, p2, p3, x, y, z, t][[2]];
+
+D47[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R60R61R62[p1, p2, p3, x, y, z, t][[3]];
+
+R63R64R65[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ Inverse[XX[p1, p2, p3]].{R63[p1, p2, p3, x, y, z, t], 
+   R64[p1, p2, p3, x, y, z, t], R65[p1, p2, p3, x, y, z, t]}
+
+D41[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R63R64R65[p1, p2, p3, x, y, z, t][[1]];
+
+D44[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R63R64R65[p1, p2, p3, x, y, z, t][[2]];
+
+D45[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R63R64R65[p1, p2, p3, x, y, z, t][[3]];
+
+R66R67R68[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ Inverse[XX[p1, p2, p3]].{R66[p1, p2, p3, x, y, z, t], 
+   R67[p1, p2, p3, x, y, z, t], R68[p1, p2, p3, x, y, z, t]};
+
+D48[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R66R67R68[p1, p2, p3, x, y, z, t][[1]];
+
+D49[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R66R67R68[p1, p2, p3, x, y, z, t][[2]];
+
+D43[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R66R67R68[p1, p2, p3, x, y, z, t][[3]];
+
+R69R70R71[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ Inverse[XX[p1, p2, p3]].{R69[p1, p2, p3, x, y, z, t], 
+   R70[p1, p2, p3, x, y, z, t], R71[p1, p2, p3, x, y, z, t]}
+
+D411[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R69R70R71[p1, p2, p3, x, y, z, t][[1]]
+
+D415[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R69R70R71[p1, p2, p3, x, y, z, t][[2]]
+
+DD48[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R69R70R71[p1, p2, p3, x, y, z, t][[3]]
+
+R72R73R74[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ Inverse[XX[p1, p2, p3]].{R72[p1, p2, p3, x, y, z, t], 
+   R73[p1, p2, p3, x, y, z, t], R74[p1, p2, p3, x, y, z, t]};
+
+DD44[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R72R73R74[p1, p2, p3, x, y, z, t][[1]];
+
+D410[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R72R73R74[p1, p2, p3, x, y, z, t][[2]];
+
+D413[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R72R73R74[p1, p2, p3, x, y, z, t][[3]];
+
+R75R76R77[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ Inverse[XX[p1, p2, p3]].{R75[p1, p2, p3, x, y, z, t], 
+   R76[p1, p2, p3, x, y, z, t], R77[p1, p2, p3, x, y, z, t]};
+
+D414[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R75R76R77[p1, p2, p3, x, y, z, t][[1]];
+
+DD47[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R75R76R77[p1, p2, p3, x, y, z, t][[2]];
+
+D412[p1_, p2_, p3_, x_, y_, z_, t_] := 
+ R75R76R77[p1, p2, p3, x, y, z, t][[2]];
+
+
+
+
+
+
+
+
+IntList1 = 
+ List[A[m1], A[m2], A[m3], B0[p1, m1, m2], B0[p2, m2, m3], 
+  B0[p1 + p2, m1, m3], C0[p1, p2, m1, m2, m3]]
+
+
+IntList2 = 
+ List[A[m1], A[m2], A[m3], A[m4], B0[p1, m1, m2], B0[p2, m2, m3], 
+  B0[p3, m3, m4], B0[p1 + p2, m1, m3], B0[p2 + p3, m2, m4], 
+  B0[p1 + p2 + p3, m1, m4], C0[p1, p2, m1, m2, m3], 
+  C0[p1, p2 + p3, m1, m2, m4], C0[p1 + p2, p3, m1, m3, m4], 
+  C0[p2, p3, m2, m3, m4], D0[p1, p2, p3, m1, m2, m3, m4]]
+
+
+IntFactor1[h_] := Collect[h, IntList1, Factor]
+
+IntFactor2[h_] := Collect[h, IntList2, Factor]
+
+strB1 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/B1"]
+
+WriteString[strB1, ToString[IntFactor1[B1[p1, m1, m2]]// InputForm]]
+
+Close[strB1]
+
+strB21 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/B21"]
+
+WriteString[strB21, ToString[IntFactor1[B21[p1, m1, m2]] // InputForm]]
+
+Close[strB21]
+
+strB22 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/B22"]
+
+WriteString[strB22, ToString[IntFactor1[B22[p1, m1, m2]] // InputForm]]
+
+Close[strB22]
+
+strC11 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/C11"]
+
+WriteString[strC11, 
+ ToString[IntFactor1[C11[p1, p2, m1, m2, m3]] // InputForm]]
+
+Close[strC11]
+
+strC12 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/C12"]
+
+WriteString[strC12, 
+ ToString[IntFactor1[C12[p1, p2, m1, m2, m3]] // InputForm]]
+
+Close[strC12]
+
+strC21 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/C21"]
+
+WriteString[strC21, 
+ ToString[IntFactor1[C21[p1, p2, m1, m2, m3]] // InputForm]]
+
+Close[strC21]
+
+strC22 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/C22"]
+
+WriteString[strC22, 
+ ToString[IntFactor1[C22[p1, p2, m1, m2, m3]] // InputForm]]
+
+Close[strC22]
+
+
+Print["\n              Coefficient-C23 checking......"]
+
+sc23 = IntFactor1[C23[p1, p2, m1, m2, m3]];
+scc23 = IntFactor1[CC23[p1, p2, m1, m2, m3]];
+dc1 =(sc23 - scc23) // Simplify;
+
+Print["               Result: ", dc1]
+
+
+strC23 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/C23"]
+
+WriteString[strC23, ToString[sc23 // InputForm]]
+
+Close[strC23]
+
+
+strC24 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/C24"]
+
+WriteString[strC24, 
+ ToString[IntFactor1[C24[p1, p2, m1, m2, m3]] // InputForm]]
+
+Close[strC24]
+
+strC31 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/C31"]
+
+WriteString[strC31, 
+ ToString[IntFactor1[C31[p1, p2, m1, m2, m3]] // InputForm]]
+
+Close[strC31]
+
+strC32 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/C32"]
+
+WriteString[strC32, 
+ ToString[IntFactor1[C32[p1, p2, m1, m2, m3]] // InputForm]]
+
+Close[strC32]
+
+
+Print["\n              Coefficient-C33 checking......"]
+
+sc33 = IntFactor1[C33[p1, p2, m1, m2, m3]];
+scc33 = IntFactor1[CC33[p1, p2, m1, m2, m3]];
+dc2 = (sc33 - scc33) // Simplify;
+
+Print["               Result: ", dc2]
+
+
+strC33 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/C33"]
+
+WriteString[strC33, ToString[sc33 // InputForm]]
+
+Close[strC33]
+
+
+Print["\n              Coefficient-C34 checking......"]
+
+sc34 = IntFactor1[C34[p1, p2, m1, m2, m3]];
+scc34 = IntFactor1[CC34[p1, p2, m1, m2, m3]];
+dc3 = (sc34 - scc34) // Simplify;
+
+Print["               Result: ", dc3] 
+
+
+strC34 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/C34"]
+
+WriteString[strC34, ToString[sc34 // InputForm]]
+
+Close[strC34]
+
+
+Print["\n              Coefficient-C35 checking......"]
+
+sc35 = IntFactor1[C35[p1, p2, m1, m2, m3]];
+scc35 = IntFactor1[CC35[p1, p2, m1, m2, m3]];
+dc4 = (sc35 - scc35) // Simplify;
+
+Print["               Result: ", dc4] 
+
+
+strC35 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/C35"]
+
+WriteString[strC35, ToString[sc35 // InputForm]]
+
+Close[strC35]
+
+
+
+Print["\n              Coefficient-C36 checking......"]
+
+sc36 = IntFactor1[C36[p1, p2, m1, m2, m3]];
+scc36 = IntFactor1[CC36[p1, p2, m1, m2, m3]];
+dc5 = (sc36 - scc36) // Simplify;
+
+Print["               Result: ", dc5] 
+
+
+strC36 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/C36"]
+
+WriteString[strC36, ToString[sc36 // InputForm]]
+
+Close[strC36]
+
+
+
+
+strD11 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/D11"]
+
+WriteString[strD11, 
+ ToString[IntFactor2[D11[p1, p2, p3, m1, m2, m3, m4]] // InputForm]]
+
+Close[strD11]
+
+strD12 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/D12"]
+
+WriteString[strD12, 
+ ToString[IntFactor2[D12[p1, p2, p3, m1, m2, m3, m4]] // InputForm]]
+
+Close[strD12]
+
+strD13 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/D13"]
+
+WriteString[strD13, 
+ ToString[IntFactor2[D13[p1, p2, p3, m1, m2, m3, m4]] // InputForm]]
+
+Close[strD13]
+
+strD21 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/D21"]
+
+WriteString[strD21, 
+ ToString[IntFactor2[D21[p1, p2, p3, m1, m2, m3, m4]] // InputForm]]
+
+Close[strD21]
+
+strD22 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/D22"]
+
+WriteString[strD22, 
+ ToString[IntFactor2[D22[p1, p2, p3, m1, m2, m3, m4]] // InputForm]]
+
+Close[strD22]
+
+strD23 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/D23"]
+
+WriteString[strD23, 
+ ToString[IntFactor2[D23[p1, p2, p3, m1, m2, m3, m4]] // InputForm]]
+
+Close[strD23]
+
+strD24 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/D24"]
+
+WriteString[strD24, 
+ ToString[IntFactor2[D24[p1, p2, p3, m1, m2, m3, m4]] // InputForm]]
+
+Close[strD24]
+
+strD25 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/D25"]
+
+WriteString[strD25, 
+ ToString[IntFactor2[D25[p1, p2, p3, m1, m2, m3, m4]] // InputForm]]
+
+Close[strD25]
+
+strD26 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/D26"]
+
+WriteString[strD26, 
+ ToString[IntFactor2[D26[p1, p2, p3, m1, m2, m3, m4]] // InputForm]]
+
+Close[strD26]
+
+strD27 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/D27"]
+
+WriteString[strD27, 
+ ToString[IntFactor2[D27[p1, p2, p3, m1, m2, m3, m4]] // InputForm]]
+
+Close[strD27]
+
+strD31 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/D31"]
+
+WriteString[strD31, 
+ ToString[IntFactor2[D31[p1, p2, p3, m1, m2, m3, m4]] // InputForm]]
+
+Close[strD31]
+
+strD32 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/D32"]
+
+WriteString[strD32, 
+ ToString[IntFactor2[D32[p1, p2, p3, m1, m2, m3, m4]] // InputForm]]
+
+Close[strD32]
+
+strD33 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/D33"]
+
+WriteString[strD33, 
+ ToString[IntFactor2[D33[p1, p2, p3, m1, m2, m3, m4]] // InputForm]]
+
+Close[strD33]
+
+
+
+Print["\n              Coefficient-D34 checking......"]
+
+sd34 = IntFactor2[D34[p1, p2, p3, m1, m2, m3, m4]];
+sdd34 = IntFactor2[DD34[p1, p2, p3, m1, m2, m3, m4]];
+d1 = (sd34 - sdd34) // Simplify;
+
+Print["               Result: ", d1]
+
+
+
+strD34 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/D34"]
+
+WriteString[strD34, ToString[sd34 // InputForm]]
+
+Close[strD34]
+
+
+Print["\n              Coefficient-D35 checking......"]
+
+sd35 = IntFactor2[D35[p1, p2, p3, m1, m2, m3, m4]];
+sdd35 = IntFactor2[DD35[p1, p2, p3, m1, m2, m3, m4]];
+d2 = (sd35 - sdd35) // Simplify;
+
+Print["               Result: ", d2]
+
+
+strD35 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/D35"]
+
+WriteString[strD35, ToString[sd35 // InputForm]]
+
+Close[strD35]
+
+
+Print["\n              Coefficient-D36 checking......"]
+
+sd36 = IntFactor2[D36[p1, p2, p3, m1, m2, m3, m4]];
+sdd36 = IntFactor2[DD36[p1, p2, p3, m1, m2, m3, m4]];
+d3 = (sd36 - sdd36) // Simplify;
+
+Print["               Result: ", d3]
+
+
+strD36 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/D36"]
+
+WriteString[strD36, ToString[sd36 // InputForm]]
+
+Close[strD36]
+
+
+Print["\n              Coefficient-D37 checking......"]
+
+sd37 = IntFactor2[D37[p1, p2, p3, m1, m2, m3, m4]];
+sdd37 = IntFactor2[DD37[p1, p2, p3, m1, m2, m3, m4]];
+d4 = (sd37 - sdd37) // Simplify;
+
+Print["               Result: ", d4]
+
+
+
+strD37 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/D37"]
+
+WriteString[strD37, ToString[sd37 // InputForm]]
+
+Close[strD37]
+
+
+Print["\n              Coefficient-D38 checking......"]
+
+sd38 = IntFactor2[D38[p1, p2, p3, m1, m2, m3, m4]];
+sdd38 = IntFactor2[DD38[p1, p2, p3, m1, m2, m3, m4]];
+d5 = (sd38 - sdd38) // Simplify;
+
+Print["               Result: ", d5]
+
+
+strD38 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/D38"]
+
+WriteString[strD38, ToString[sd38 // InputForm]]
+
+Close[strD38]
+
+
+Print["\n              Coefficient-D39 checking......"]
+
+sd39 = IntFactor2[D39[p1, p2, p3, m1, m2, m3, m4]];
+sdd39 = IntFactor2[DD39[p1, p2, p3, m1, m2, m3, m4]];
+d6 = (sd39 - sdd39) // Simplify;
+
+Print["               Result: ", d6]
+
+
+strD39 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/D39"]
+
+WriteString[strD39, ToString[sd39 // InputForm]]
+
+Close[strD39]
+
+
+Print["\n              Coefficient-D310 checking......"]
+
+sd310 = IntFactor2[D310[p1, p2, p3, m1, m2, m3, m4]];
+sdd310 = IntFactor2[DD310[p1, p2, p3, m1, m2, m3, m4]];
+sddd310 = IntFactor2[DDD310[p1, p2, p3, m1, m2, m3, m4]];
+d7 = (sd310 - sdd310) // Simplify;
+d8 = (sd310 - sddd310) // Simplify;
+
+Print["               Result 1: ", d7]
+Print["               Result 2: ", d8]
+
+
+strD310 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/D310"]
+
+WriteString[strD310, ToString[sd310 // InputForm]]
+
+Close[strD310]
+
+strD311 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/D311"]
+
+WriteString[strD311, 
+ ToString[IntFactor2[D311[p1, p2, p3, m1, m2, m3, m4]] // InputForm]]
+
+Close[strD311]
+
+strD312 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/D312"]
+
+WriteString[strD312, 
+ ToString[IntFactor2[D312[p1, p2, p3, m1, m2, m3, m4]] // InputForm]]
+
+Close[strD312]
+
+strD313 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/D313"]
+
+WriteString[strD313, 
+ ToString[IntFactor2[D313[p1, p2, p3, m1, m2, m3, m4]] // InputForm]]
+
+Close[strD313]
+
+
+
+
+
+
+
+
+strDD34 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/DD34"]
+
+WriteString[strDD34, ToString[sdd34 // InputForm]]
+
+Close[strDD34]
+
+strDD36 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/DD36"]
+
+WriteString[strDD36, ToString[sdd36 // InputForm]]
+
+Close[strDD36]
+
+
+strDD35 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/DD35"]
+
+WriteString[strDD35, ToString[sdd35 // InputForm]]
+
+Close[strDD35]
+
+strDD37 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/DD37"]
+
+WriteString[strDD37, ToString[sdd37 // InputForm]]
+
+Close[strDD37]
+
+
+strDD38 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/DD38"]
+
+WriteString[strDD38, ToString[sdd38 // InputForm]]
+
+Close[strDD38]
+
+strDD39 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/DD39"]
+
+WriteString[strDD39, ToString[sdd39 // InputForm]]
+
+Close[strDD39]
+
+
+strDD310 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/DD310"]
+
+WriteString[strDD310, ToString[sdd310 // InputForm]]
+
+Close[strDD310]
+
+strDDD310 = OpenWrite["ttbar/vertices/Form_Factor/d_dimension/DDD310"]
+
+WriteString[strDDD310, ToString[sddd310 // InputForm]]
+
+Close[strDDD310]
+
+
+dt = TimeUsed[]-timestart;
+
+Print["\n          Calculation is done!"]
+Print["            Total time used: ", dt]
